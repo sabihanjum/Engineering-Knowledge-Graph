@@ -1,0 +1,480 @@
+{
+  "nodes": [
+    {
+      "id": "service:api-gateway",
+      "type": "service",
+      "name": "api-gateway",
+      "team": "platform-team",
+      "oncall": "@alice",
+      "port": 8080
+    },
+    {
+      "id": "service:auth-service",
+      "type": "service",
+      "name": "auth-service",
+      "team": "identity-team",
+      "oncall": "@bob",
+      "port": 8081
+    },
+    {
+      "id": "service:order-service",
+      "type": "service",
+      "name": "order-service",
+      "team": "orders-team",
+      "oncall": "@dave",
+      "port": 8082,
+      "namespace": "ecommerce",
+      "replicas": 3
+    },
+    {
+      "id": "service:payment-service",
+      "type": "service",
+      "name": "payment-service",
+      "team": "payments-team",
+      "oncall": "@frank",
+      "port": 8083,
+      "pci_compliant": "true",
+      "namespace": "ecommerce",
+      "replicas": 2
+    },
+    {
+      "id": "service:inventory-service",
+      "type": "service",
+      "name": "inventory-service",
+      "team": "orders-team",
+      "oncall": "@eve",
+      "port": 8084
+    },
+    {
+      "id": "service:notification-service",
+      "type": "service",
+      "name": "notification-service",
+      "team": "platform-team",
+      "oncall": "@alice",
+      "port": 8085
+    },
+    {
+      "id": "service:recommendation-service",
+      "type": "service",
+      "name": "recommendation-service",
+      "team": "ml-team",
+      "oncall": "@grace",
+      "port": 8086
+    },
+    {
+      "id": "database:users-db",
+      "type": "database",
+      "name": "users-db",
+      "team": "identity-team",
+      "oncall": null
+    },
+    {
+      "id": "database:orders-db",
+      "type": "database",
+      "name": "orders-db",
+      "team": "orders-team",
+      "oncall": null
+    },
+    {
+      "id": "database:payments-db",
+      "type": "database",
+      "name": "payments-db",
+      "team": "payments-team",
+      "oncall": null,
+      "encrypted": "true"
+    },
+    {
+      "id": "database:inventory-db",
+      "type": "database",
+      "name": "inventory-db",
+      "team": "orders-team",
+      "oncall": null
+    },
+    {
+      "id": "cache:redis-main",
+      "type": "cache",
+      "name": "redis-main",
+      "team": "platform-team",
+      "oncall": null,
+      "port": 6379
+    },
+    {
+      "id": "team:platform-team",
+      "type": "team",
+      "name": "platform-team",
+      "lead": "@alice",
+      "slack_channel": "#platform-eng",
+      "pagerduty_schedule": "platform-oncall"
+    },
+    {
+      "id": "team:identity-team",
+      "type": "team",
+      "name": "identity-team",
+      "lead": "@bob",
+      "slack_channel": "#identity-eng",
+      "pagerduty_schedule": "identity-oncall"
+    },
+    {
+      "id": "team:orders-team",
+      "type": "team",
+      "name": "orders-team",
+      "lead": "@dave",
+      "slack_channel": "#orders-eng",
+      "pagerduty_schedule": "orders-oncall"
+    },
+    {
+      "id": "team:payments-team",
+      "type": "team",
+      "name": "payments-team",
+      "lead": "@frank",
+      "slack_channel": "#payments-eng",
+      "pagerduty_schedule": "payments-oncall"
+    },
+    {
+      "id": "team:ml-team",
+      "type": "team",
+      "name": "ml-team",
+      "lead": "@grace",
+      "slack_channel": "#ml-eng",
+      "pagerduty_schedule": "ml-oncall"
+    },
+    {
+      "id": "database:postgres"
+    },
+    {
+      "id": "service:redis-main"
+    },
+    {
+      "id": "service:users-db"
+    },
+    {
+      "id": "service:orders-db"
+    },
+    {
+      "id": "service:inventory-db"
+    },
+    {
+      "id": "service:payments-db"
+    }
+  ],
+  "edges": [
+    {
+      "source": "service:api-gateway",
+      "target": "service:auth-service",
+      "id": "edge:api-gateway-depends_on-auth-service",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:auth-service",
+      "id": "edge:api-gateway-calls-auth-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:order-service",
+      "id": "edge:api-gateway-depends_on-order-service",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:order-service",
+      "id": "edge:api-gateway-calls-order-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:payment-service",
+      "id": "edge:api-gateway-depends_on-payment-service",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:payment-service",
+      "id": "edge:api-gateway-calls-payment-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "service:recommendation-service",
+      "id": "edge:api-gateway-calls-recommendation-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:api-gateway",
+      "target": "team:platform-team",
+      "id": "edge:api-gateway-owned_by-platform-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:auth-service",
+      "target": "database:users-db",
+      "id": "edge:auth-service-depends_on-users-db",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:auth-service",
+      "target": "cache:redis-main",
+      "id": "edge:auth-service-depends_on-redis-main",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:auth-service",
+      "target": "cache:redis-main",
+      "id": "edge:auth-service-uses-redis-main",
+      "type": "uses"
+    },
+    {
+      "source": "service:auth-service",
+      "target": "database:postgres",
+      "id": "edge:auth-service-reads_from-postgres",
+      "type": "reads_from"
+    },
+    {
+      "source": "service:auth-service",
+      "target": "team:identity-team",
+      "id": "edge:auth-service-owned_by-identity-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:order-service",
+      "target": "database:orders-db",
+      "id": "edge:order-service-depends_on-orders-db",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:order-service",
+      "target": "service:payment-service",
+      "id": "edge:order-service-depends_on-payment-service",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:order-service",
+      "target": "service:payment-service",
+      "id": "edge:order-service-calls-payment-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:order-service",
+      "target": "service:inventory-service",
+      "id": "edge:order-service-depends_on-inventory-service",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:order-service",
+      "target": "service:inventory-service",
+      "id": "edge:order-service-calls-inventory-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:order-service",
+      "target": "database:postgres",
+      "id": "edge:order-service-reads_from-postgres",
+      "type": "reads_from"
+    },
+    {
+      "source": "service:order-service",
+      "target": "service:notification-service",
+      "id": "edge:order-service-calls-notification-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:order-service",
+      "target": "team:orders-team",
+      "id": "edge:order-service-owned_by-orders-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:payment-service",
+      "target": "database:payments-db",
+      "id": "edge:payment-service-depends_on-payments-db",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:payment-service",
+      "target": "database:postgres",
+      "id": "edge:payment-service-reads_from-postgres",
+      "type": "reads_from"
+    },
+    {
+      "source": "service:payment-service",
+      "target": "team:payments-team",
+      "id": "edge:payment-service-owned_by-payments-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:payment-service",
+      "target": "service:notification-service",
+      "id": "edge:payment-service-calls-notification-service",
+      "type": "calls"
+    },
+    {
+      "source": "service:inventory-service",
+      "target": "database:inventory-db",
+      "id": "edge:inventory-service-depends_on-inventory-db",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:inventory-service",
+      "target": "cache:redis-main",
+      "id": "edge:inventory-service-depends_on-redis-main",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:inventory-service",
+      "target": "cache:redis-main",
+      "id": "edge:inventory-service-uses-redis-main",
+      "type": "uses"
+    },
+    {
+      "source": "service:inventory-service",
+      "target": "database:postgres",
+      "id": "edge:inventory-service-reads_from-postgres",
+      "type": "reads_from"
+    },
+    {
+      "source": "service:inventory-service",
+      "target": "team:orders-team",
+      "id": "edge:inventory-service-owned_by-orders-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:notification-service",
+      "target": "cache:redis-main",
+      "id": "edge:notification-service-depends_on-redis-main",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:notification-service",
+      "target": "cache:redis-main",
+      "id": "edge:notification-service-uses-redis-main",
+      "type": "uses"
+    },
+    {
+      "source": "service:notification-service",
+      "target": "team:platform-team",
+      "id": "edge:notification-service-owned_by-platform-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:recommendation-service",
+      "target": "cache:redis-main",
+      "id": "edge:recommendation-service-depends_on-redis-main",
+      "type": "depends_on"
+    },
+    {
+      "source": "service:recommendation-service",
+      "target": "cache:redis-main",
+      "id": "edge:recommendation-service-uses-redis-main",
+      "type": "uses"
+    },
+    {
+      "source": "service:recommendation-service",
+      "target": "team:ml-team",
+      "id": "edge:recommendation-service-owned_by-ml-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "team:platform-team",
+      "target": "service:api-gateway",
+      "id": "edge:platform-team-owns-api-gateway",
+      "type": "owns"
+    },
+    {
+      "source": "team:platform-team",
+      "target": "service:notification-service",
+      "id": "edge:platform-team-owns-notification-service",
+      "type": "owns"
+    },
+    {
+      "source": "team:platform-team",
+      "target": "service:redis-main",
+      "id": "edge:platform-team-owns-redis-main",
+      "type": "owns"
+    },
+    {
+      "source": "team:identity-team",
+      "target": "service:auth-service",
+      "id": "edge:identity-team-owns-auth-service",
+      "type": "owns"
+    },
+    {
+      "source": "team:identity-team",
+      "target": "service:users-db",
+      "id": "edge:identity-team-owns-users-db",
+      "type": "owns"
+    },
+    {
+      "source": "team:orders-team",
+      "target": "service:order-service",
+      "id": "edge:orders-team-owns-order-service",
+      "type": "owns"
+    },
+    {
+      "source": "team:orders-team",
+      "target": "service:inventory-service",
+      "id": "edge:orders-team-owns-inventory-service",
+      "type": "owns"
+    },
+    {
+      "source": "team:orders-team",
+      "target": "service:orders-db",
+      "id": "edge:orders-team-owns-orders-db",
+      "type": "owns"
+    },
+    {
+      "source": "team:orders-team",
+      "target": "service:inventory-db",
+      "id": "edge:orders-team-owns-inventory-db",
+      "type": "owns"
+    },
+    {
+      "source": "team:payments-team",
+      "target": "service:payment-service",
+      "id": "edge:payments-team-owns-payment-service",
+      "type": "owns"
+    },
+    {
+      "source": "team:payments-team",
+      "target": "service:payments-db",
+      "id": "edge:payments-team-owns-payments-db",
+      "type": "owns"
+    },
+    {
+      "source": "team:ml-team",
+      "target": "service:recommendation-service",
+      "id": "edge:ml-team-owns-recommendation-service",
+      "type": "owns"
+    },
+    {
+      "source": "service:redis-main",
+      "target": "team:platform-team",
+      "id": "edge:redis-main-owned_by-platform-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:users-db",
+      "target": "team:identity-team",
+      "id": "edge:users-db-owned_by-identity-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:orders-db",
+      "target": "team:orders-team",
+      "id": "edge:orders-db-owned_by-orders-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:inventory-db",
+      "target": "team:orders-team",
+      "id": "edge:inventory-db-owned_by-orders-team",
+      "type": "owned_by"
+    },
+    {
+      "source": "service:payments-db",
+      "target": "team:payments-team",
+      "id": "edge:payments-db-owned_by-payments-team",
+      "type": "owned_by"
+    }
+  ]
+}

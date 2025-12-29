@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Engineering Knowledge Graph</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; display: flex; }
+        .container { flex: 1; display: flex; flex-direction: column; max-width: 1200px; margin: 0 auto; width: 100%; padding: 2rem; }
+        .header { color: white; margin-bottom: 2rem; }
+        .header h1 { font-size: 2.5rem; margin-bottom: 0.5rem; }
+        .header p { opacity: 0.9; font-size: 1.1rem; }
+        .content { display: flex; gap: 2rem; flex: 1; }
+        .chat-panel { background: white; border-radius: 12px; padding: 2rem; flex: 1; display: flex; flex-direction: column; box-shadow: 0 20px 60px rgba(0,0,0,0.3); }
+        .messages { flex: 1; overflow-y: auto; margin-bottom: 1rem; min-height: 300px; }
+        .message { margin-bottom: 1rem; padding: 1rem; border-radius: 8px; animation: slideIn 0.3s ease; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .message.user { background: #667eea; color: white; margin-left: 2rem; border-bottom-right-radius: 0; }
+        .message.assistant { background: #f0f0f0; color: #333; margin-right: 2rem; border-bottom-left-radius: 0; }
+        .input-group { display: flex; gap: 0.5rem; }
+        .input-group input { flex: 1; padding: 1rem; border: 1px solid #ddd; border-radius: 8px; font-size: 1rem; }
+        .input-group button { padding: 1rem 2rem; background: #667eea; color: white; border: none; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.3s; }
+        .input-group button:hover { background: #764ba2; transform: translateY(-2px); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+        .input-group button:disabled { opacity: 0.5; cursor: not-allowed; }
+        .sidebar { width: 300px; background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 20px 60px rgba(0,0,0,0.3); overflow-y: auto; }
+        .sidebar h3 { margin-bottom: 1rem; color: #333; }
+        .example { background: #f9f9f9; padding: 0.75rem; margin-bottom: 0.5rem; border-left: 3px solid #667eea; cursor: pointer; border-radius: 4px; transition: all 0.2s; font-size: 0.9rem; }
+        .example:hover { background: #f0f0f0; transform: translateX(5px); }
+        .status { color: #999; font-size: 0.85rem; }
+        .loading { opacity: 0.6; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Engineering Knowledge Graph</h1>
+            <p>Query your infrastructure topology with natural language</p>
+        </div>
+        <div class="content">
+            <div class="chat-panel">
+                <div class="messages" id="messages"></div>
+                <div class="input-group">
+                    <input type="text" id="question" placeholder="Ask about ownership, dependencies, blast radius..." />
+                    <button onclick="askQuestion()" id="submitBtn">Ask</button>
+                </div>
+            </div>
+            <div class="sidebar">
+                <h3>💡 Example Queries</h3>
+                <div class="example" onclick="setQuestion('Who owns payment-service?')">Who owns payment-service?</div>
+                <div class="example" onclick="setQuestion('What does order-service depend on?')">What does order-service depend on?</div>
+                <div class="example" onclick="setQuestion('What breaks if redis-main goes down?')">What breaks if redis-main goes down?</div>
+                <div class="example" onclick="setQuestion('Blast radius of users-db')">Blast radius of users-db</div>
+                <div class="example" onclick="setQuestion('How does api-gateway connect to payments-db?')">How does api-gateway connect to payments-db?</div>
+                <div class="example" onclick="setQuestion('List all databases')">List all databases</div>
+                <div class="example" onclick="setQuestion('List all services')">List all services</div>
+                <div class="example" onclick="setQuestion('What teams are there')">What teams are there</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const messagesDiv = document.getElementById('messages');
+        const questionInput = document.getElementById('question');
+        const submitBtn = document.getElementById('submitBtn');
+
+        function setQuestion(q) {
+            questionInput.value = q;
+            questionInput.focus();
+        }
+
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+            if (!question) return;
+
+            addMessage(question, 'user');
+            questionInput.value = '';
+            submitBtn.disabled = true;
+
+            try {
+                const response = await fetch('/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ question })
+                });
+                const data = await response.json();
+                addMessage(data.answer, 'assistant');
+            } catch (e) {
+                addMessage(`Error: ${e.message}`, 'assistant');
+            } finally {
+                submitBtn.disabled = false;
+                questionInput.focus();
+            }
+        }
+
+        function addMessage(text, role) {
+            const msg = document.createElement('div');
+            msg.className = `message ${role}`;
+            msg.textContent = text;
+            messagesDiv.appendChild(msg);
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+
+        questionInput.onkeypress = (e) => e.key === 'Enter' && askQuestion();
+
+        // Welcome message
+        addMessage('Welcome to Engineering Knowledge Graph! Ask me about service dependencies, ownership, and blast radius. Try one of the examples on the right →', 'assistant');
+    </script>
+</body>
+</html>

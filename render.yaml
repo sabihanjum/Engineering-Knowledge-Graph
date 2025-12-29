@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: engineering-knowledge-graph
+    env: python
+    region: oregon
+    plan: free
+    buildCommand: pip install -r requirements.txt && python -m scripts.cli ingest
+    startCommand: python main.py
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: PORT
+        value: 8000
+      - key: HOST
+        value: 0.0.0.0
+      - key: GRAPH_STORE_PATH
+        value: /opt/render/project/src/data/graph.json
+      - key: GEMINI_API_KEY
+        sync: false
